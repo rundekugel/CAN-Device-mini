@@ -29,6 +29,7 @@
 #include "string.h"
 #include "config.h"
 
+#define FW_VERSION  (0x000001)
 
 /* Private variables ---------------------------------------------------------*/
 CAN_HandleTypeDef hcan1;
@@ -149,7 +150,6 @@ int main(void)
       
       GPIOC->BSRR = GPIO_PIN_13; //test 0 = an
 
-  /* Infinite loop */
       HAL_Delay(500);
       uint32_t i=1;
       uint8_t hartbeat = 0;
@@ -161,6 +161,7 @@ int main(void)
       Serialprintln("In the loop now");
       Serialprintln("Poll message..."); 
       printf("Enter loop.");
+      /* Infinite loop */
       while (1)
       {
         HAL_Delay(10);
@@ -219,6 +220,12 @@ int main(void)
                 }
               }
               TxMessage.Data[1] = 3-unlocked;
+              break;
+            case 0x20:  //get version
+              TxMessage.Data[1] = FW_VERSION & 0xff;
+              TxMessage.Data[2] = FW_VERSION >>8;
+              TxMessage.Data[3] = FW_VERSION >>16;
+              TxMessage.Data[4] = FW_VERSION >>24;
               break;
             case 0xcf:  //read config 6 bytes
               config_getUserData(RxMessage.Data[1] *6, &(TxMessage.Data[2]), 6);
@@ -388,7 +395,7 @@ void setFilters(Pcanconfig config){
       sFilterConfig.FilterMaskIdHigh = 0xffff <<5;
     }    
     HAL_CAN_ConfigFilter(&hcan1, &sFilterConfig);
-    setGPIOoutput(msgCfg->outputPin);
+    setGPIOoutput(msgCfg[filterN].outputPin);
   }
 }
 
@@ -509,11 +516,13 @@ void switchGPIO(int pinNumber, enum CFG_SWITCH_TYPE action){
 
 void switchOnMsg(CanRxMsgTypeDef* rxmsg, Pcanconfig config){
   Pcancfgmsg cfgmsg = config->msgCfg;
+  uint32_t val = 0;
+  uint32_t soll = 0;
 
   for(int n =0; n<CONFIG_MAX_MSG_ENTRIES; n++){
     if(cfgmsg[n].msg_id == rxmsg->StdId){ //search all
-      uint8_t val = rxmsg->Data[cfgmsg[n].bytePos] & cfgmsg[n].bitMask;
-      uint8_t soll = cfgmsg[n].verifyValue;
+      val = rxmsg->Data[cfgmsg[n].bytePos] & cfgmsg[n].bitMask;
+      soll = cfgmsg[n].verifyValue;
       switch(cfgmsg[n].verifyType){
         case CONFIG_VERIFY_TYPE_EQUAL:
           if(val == soll) switchGPIO(cfgmsg[n].outputPin, cfgmsg[n].switchType); 

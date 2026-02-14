@@ -78,8 +78,8 @@ def handle_c2(m: can.Message):
 
 def handle_cf(m: can.Message):
     if m.dlc<8:
-       print("Error: mesg too short")
-       return
+       print("warning: mesg too short")
+       # return
     pos = m.data[1]*6
     #data = m.data[2:]
     if globs.verbosity >1:
@@ -201,8 +201,8 @@ def main():
 
   if "cfg" in globs.cmd:
      if globs.verbosity:
-        print("parse config file "+p1+"...")
-     globs.config.parseFile(p1)
+        print("parse config file "+globs.configfile+"...")
+     globs.config.parseFile(globs.configfile)
      if globs.verbosity:
          print("done.")  
      if globs.verbosity:
