@@ -29,7 +29,7 @@ switchTypes = ["ON","OFF","TOGGLE","BLINK","TIME","PWM","FREQ"]
 
 usekeys = ("objId", "canid","ext","bytepos","bitmask","verifyType",
       "verifyValue","switchType","pin" )
-valueashex = ("canid","bitmask", "rxid", "txid", "pin" )
+valueashex = ("canid","bitmask", "rxid", "txid", "pin", "verifyValue" )
                     
 class cfgmsg:
    unlock = 0xc0

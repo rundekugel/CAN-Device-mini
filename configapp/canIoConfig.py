@@ -163,6 +163,7 @@ def main():
 
   param = "", ""
 
+
   globs.config = config();
 
 
@@ -202,7 +203,9 @@ def main():
   if "cfg" in globs.cmd:
      if globs.verbosity:
         print("parse config file "+globs.configfile+"...")
-     globs.config.parseFile(globs.configfile)
+     r = globs.config.parseFile(globs.configfile)
+     if not r:
+        return 1
      if globs.verbosity:
          print("done.")  
      if globs.verbosity:
